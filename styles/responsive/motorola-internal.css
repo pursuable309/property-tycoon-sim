@@ -1,0 +1,711 @@
+/* Compact portrait phones incl. the Motorola internal display (up to 480px wide,
+   >= 500px tall). Square board on top, panels / controls / log stacked beneath.
+   Width extends to 480px so ordinary phones (360/390/411…) get this layout too
+   instead of falling through to the desktop base, and the height floor matches
+   ScreenManager.getScreenType() (h >= 500) so the browser toolbar shrinking the
+   viewport below 600px no longer drops the display into the base layout. */
+@media (max-width: 480px) and (min-height: 500px) {
+    body { font-size: 13px; }
+
+    .screen { padding: var(--spacing-xs); }
+
+    /* Compact header: tight gaps, small logo, slimmer icon buttons,
+       slightly smaller type so 14-char names fit unclipped */
+    .status-bar { gap: var(--spacing-xs); padding: var(--spacing-xs) var(--spacing-sm); font-size: 12px; }
+    .status-logo { height: 28px; width: 28px; }
+    .status-turn { display: none; }
+    .btn-settings { min-width: 28px; font-size: 1rem; }
+
+    h1 { font-size: 1.4rem; }
+
+    /* Board fills the width; tiles are color + marks only (names hidden
+       globally in tile.css). Give the color band a bit more height here. */
+    .tile-band { height: 30%; }
+
+
+    /* minmax(0,…) keeps the two tracks even: a long player name wraps
+       instead of forcing its column wider. */
+    .player-panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .panel-cash { font-size: 1rem; }
+
+    /* Many-seat games (5-8 players) would push the board off the top and the
+       action buttons below the fold. Collapse each card to two tight lines —
+       name + cash on one row, meta beneath — so everything stays on screen. */
+    .player-panels.panels-compact { gap: var(--spacing-xs); }
+    .panels-compact .player-panel { padding: 3px 6px; border-left-width: 3px; }
+    .panels-compact .panel-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 4px;
+    }
+    .panels-compact .panel-name { font-size: 12px; min-width: 0; }
+    .panels-compact .panel-cash { font-size: 12px; flex: 0 0 auto; }
+    .panels-compact .panel-meta { font-size: 10px; line-height: 1.25; }
+    /* The delta chip floats just under the cash, out of the row, so it
+       never takes the name's room: a name pushed onto a second line made
+       every card taller and, with the buttons at the bottom, shrank the
+       board for the chip's 1.8s (8 seats). The name keeps one line
+       (FitText shrinks it, as for any clipped box). */
+    .panels-compact .panel-name { white-space: nowrap; }
+    .panels-compact .panel-cash { position: relative; }
+    .panels-compact .cash-delta {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        margin: 0;
+        padding: 0 3px;
+        border-radius: var(--radius-sm, 4px);
+        background: var(--surface);
+        font-size: 0.72em;
+        line-height: 1.3;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    .btn { padding: var(--spacing-sm) var(--spacing-md); }
+
+    /* ---- Readability (sizes follow the cover display's pass) ---- */
+    .panel-name { font-size: 15px; }
+    .panel-cash { font-size: 19px; }
+    .panel-meta { font-size: 13px; }
+    /* Many seats: keep the two-line cards a little smaller */
+    .panels-compact .panel-name, .panels-compact .panel-cash { font-size: 14px; }
+    .panels-compact .panel-meta { font-size: 12px; }
+
+    /* Board centre: shared (board.css): dice and turn line, the feed, then
+       the turn buttons unless Settings > Buttons > Bottom. The feed card
+       fills all the room between them (board.css: as on the cover), larger
+       type; toasts sit just under the dice over its top, its older lines,
+       never its newest (ToastOffset._boardBand). LogUI._fitFeed drops the
+       older lines that don't fit. A CPU's own turn and Buttons: Bottom
+       leave the button row empty, so the card reaches the centre's bottom. */
+    .announce { font-size: clamp(14px, 7.5cqmin, 22px); }
+    /* An auction's "is deciding…" pill alone in the centre's button row
+       (not Buttons: Bottom): the pill sits inside the feed card's foot */
+    .board-center:has(> .controls > .cpu-thinking):not(:has(> .controls > .btn)) {
+        --pill-h: calc(clamp(12px, 5.5cqmin, 18px) * 1.3 + 14px);
+    }
+    .board-center:has(> .controls > .cpu-thinking):not(:has(> .controls > .btn)) > .announce {
+        grid-area: 2 / 1 / 4 / -1;
+        padding-bottom: calc(var(--pill-h) + 6px);
+    }
+    .board-center:has(> .controls > .cpu-thinking):not(:has(> .controls > .btn)) > .controls {
+        z-index: 1;
+        padding: 0 4px 4px;
+    }
+    .announce > .announce-prev { font-size: 0.8em; }
+    /* Nothing in the board centre is cut with …: the feed's lines show
+       whole or leave whole (LogUI._fitFeed), the turn line wraps */
+    .announce > span { display: block; -webkit-line-clamp: unset; }
+    /* Turn line: the name alone (no "Turn" label), then where they stand,
+       legible (the shared em size is near 9px here, muted on the board) */
+    .turn-banner > .turn-prefix { display: none; }
+    /* The dice keep the row's top whatever the turn line's height, so the
+       toasts that start under them (ToastOffset) keep one spot */
+    .board-center > .dice-area { align-self: start; }
+    .turn-banner > .turn-name { white-space: normal; overflow-wrap: anywhere; }
+    .turn-banner > .turn-where {
+        font-size: max(13px, 0.5em);
+        color: var(--text);
+        font-weight: 600;
+        white-space: normal;
+    }
+
+    /* ---- Action buttons pinned to the bottom edge (thumb reach) ---- */
+    /* The game screen is pinned to the viewport, so the page never scrolls:
+       when the cards and buttons need more room (8 seats, two button rows
+       at 620-657 tall) the square board gives up the height, centred,
+       instead of pushing the main button below the edge. Its basis is its
+       full width: the screen less a 2px edge (half the screen's 4px
+       padding, which the status row and cards keep), so it is wider than
+       before without touching the screen edge. */
+    #screen-game:not([hidden]) {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+    }
+    #screen-game .game-layout { flex: 1 1 auto; min-height: 0; }
+    #screen-game .board {
+        flex: 0 1 calc(100vw - 4px);
+        width: auto;
+        min-height: 0;
+        max-width: calc(100vw - 4px);
+        margin-inline: calc(2px - var(--spacing-xs));
+        align-self: center;
+    }
+    /* The buttons lie over an invisible spacer as tall as the biggest set
+       (#controls-ghost: a full side row + main), so the board and the cards
+       keep one size whatever buttons show. */
+    #screen-game .game-layout { position: relative; }
+    /* Only with Settings > Buttons > Bottom (html.ctl-bottom); by default
+       the buttons sit in the board centre (board.css). */
+    html.ctl-bottom #screen-game #controls-ghost { display: flex; visibility: hidden; margin-top: auto; }
+    html.ctl-bottom #screen-game #controls { position: absolute; left: 0; right: 0; bottom: 0; }
+    /* Two rows at most: every side button on one row, informational ones
+       left (Properties, Deed, Use card), actions right (Trade, Auction, Pay,
+       Bankruptcy), sharing it evenly as compact icon-over-label buttons;
+       the turn's main action (Roll / Buy / End Turn) full width below,
+       nearest the thumb. Controls.render appends them row by row, so the
+       sides are put in place with `order`. */
+    .controls { flex-wrap: wrap; justify-content: stretch; gap: 6px; }
+    .controls > .btn { min-width: 0; }
+    .controls > .ctl-left,
+    .controls > .ctl-right {
+        flex: 1 1 0;
+        flex-direction: column;
+        gap: 1px;
+        padding: 5px 2px 4px;
+        font-size: 11.5px;
+        line-height: 1.15;
+    }
+    .controls > .ctl-left .btn-icon .icon,
+    .controls > .ctl-right .btn-icon .icon { width: 18px; height: 18px; }
+    .controls > .ctl-left { order: 1; }
+    .controls > .ctl-right { order: 2; }
+    .controls > .ctl-main,
+    .controls > .cpu-thinking { order: 3; flex: 1 0 100%; }
+    .controls > .btn-lg { padding: var(--spacing-md) var(--spacing-sm); }
+    /* Debt / can't afford: the money note moves up into the turn line
+       (.turn-debt), so the red banner over the buttons goes and the rows
+       keep their size. */
+    .controls > .debt-banner { display: none; }
+    .turn-debt {
+        display: block;
+        margin-top: 2px;
+        color: var(--danger);
+        font-size: 14px;
+        white-space: normal;
+    }
+    /* "Owes $600" / "$297 short", one half per line, never broken mid-way */
+    .turn-debt-sep { display: none; }
+    .turn-debt-part { display: block; }
+    .turn-set { font-size: 14px; white-space: normal; }
+    .controls > .ctl-bankrupt { padding-inline: var(--spacing-xs); line-height: 1.2; }
+    /* Nothing here is cut with …: button labels, player names and card
+       status wrap instead (a card may grow a line) */
+    .controls .btn-text,
+    .board-center > .controls .btn-text {
+        overflow: visible;
+        text-overflow: clip;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .panel-name { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+    /* The name itself keeps one line (shrunk to fit by FitText, down to the
+       card's --fit-min): a wide 9-letter name broken over two lines pushed
+       the cash under the colour-set chips */
+    .panel-name-text {
+        display: inline-block;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: clip;
+        vertical-align: bottom;
+    }
+    .panel-meta { white-space: normal; overflow: visible; }
+
+    /* ---- Cards fill the room between the board and the buttons ----
+       The room is fixed (the board and the button spacer never change size
+       during a game), so the cards keep one size all game; the rows share
+       it evenly. */
+    #screen-game .player-panels {
+        flex: 1 1 auto;
+        grid-auto-rows: 1fr;
+    }
+    /* Bankrupt players: a narrow column down the right of the cards (a
+       row under them would shorten every card, and its squares with it):
+       💀, then each one's token and name, written downwards. Placed first
+       (a definite cell), so the cards fill the first two columns.
+       contain: size: the strip only fills the rows the cards make; its
+       names (4+ players out) made the cards' box taller and, with the
+       buttons at the bottom, shrank the board. Panels._fitOut shrinks the
+       names to fit, then drops them for the tokens alone (.panels-out-tokens). */
+    #screen-game .player-panels.panels-has-out {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+        grid-template-rows: repeat(var(--card-rows, 2), minmax(0, 1fr));
+    }
+    #screen-game .player-panels > .panels-out {
+        grid-column: 3;
+        grid-row: 1 / -1;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 8px;
+        width: 24px;
+        padding: 4px 0;
+        overflow: hidden;
+        font-size: 12px;
+        contain: size;
+    }
+    #screen-game .panels-out.panels-out-tokens { gap: 4px; }
+    #screen-game .panels-out-tokens .panels-out-name { display: none; }
+    #screen-game .panels-out-player {
+        writing-mode: vertical-rl;
+        padding: 4px 0 0;
+        border-left: 0;
+        border-top: 3px solid var(--seat, var(--border));
+    }
+    /* ---- Card: name, then cash, then the colour-set chips filling the
+       rest of the card ----
+       The chips (or, when even the smallest squares can't hold a player's
+       groups, the old "6 props" line) are positioned in the room
+       under the cash, so what a player holds never changes a card's size;
+       the card keeps one line of room for them (padding-bottom). Square
+       size: Panels._fillRoom (--sets-h, --pip-*). */
+    #screen-game .player-panel {
+        position: relative;
+        min-height: 0;
+        overflow: hidden;
+        padding-bottom: calc(var(--spacing-sm) + 14px);
+    }
+    #screen-game .panels-compact .player-panel { padding-bottom: calc(3px + 14px); }
+    #screen-game .player-panels:not(.panels-compact) .panel-name { font-size: 17px; line-height: 1.25; }
+    #screen-game .player-panels:not(.panels-compact) .panel-cash { font-size: 23px; line-height: 1.2; }
+    #screen-game .player-panel > .panel-meta,
+    #screen-game .panels-roomy .player-panel > .panel-sets {
+        position: absolute;
+        left: var(--spacing-sm);
+        right: var(--spacing-sm);
+        bottom: 4px;
+    }
+    #screen-game .panels-compact .player-panel > .panel-meta,
+    #screen-game .panels-roomy.panels-compact .player-panel > .panel-sets { left: 6px; right: 6px; bottom: 2px; }
+    #screen-game .panels-roomy .player-panel > .panel-meta { display: none; }
+    #screen-game .panels-roomy.panels-compact .player-panel > .panel-sets { padding: 1px; gap: 2px 4px; }
+    /* compact: the ring hugs the squares, 1px, inside the area's padding */
+    #screen-game .panels-compact .set-chip.set-full { padding: 0; box-shadow: 0 0 0 1px var(--text); }
+    #screen-game .panels-roomy .player-panel > .panel-sets {
+        height: var(--sets-h);
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        align-items: center;
+        gap: 3px 5px;
+        padding: 2px;
+        overflow: hidden;
+    }
+    .set-chip { display: inline-flex; flex: 0 0 auto; gap: 1px; }
+    .set-chip > i {
+        width: var(--pip-w, 8px);
+        height: var(--pip-h, 10px);
+        border-radius: 1px;
+        box-shadow: inset 0 0 0 1px var(--chip);
+        opacity: 0.55;
+    }
+    .set-chip > i.on { background: var(--chip); opacity: 1; }
+    /* Whole set held, nothing mortgaged: a ring (padding keeps it clear of the squares) */
+    .set-chip.set-full { padding: 1px; border-radius: 2px; box-shadow: 0 0 0 1.5px var(--text); }
+    /* Mortgaged: as on the board, the full group colour under a see-through grey diagonal hatching */
+    .set-chip > i.mortgaged {
+        background: repeating-linear-gradient(45deg, transparent 0 2.5px, rgba(128, 128, 128, 0.6) 2.5px 4px), var(--chip);
+        box-shadow: inset 0 0 0 1px var(--chip);
+    }
+    /* Buildings on a held deed: house count or H, legible on any colour */
+    .set-chip > i[data-b] { display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
+    .set-chip > i[data-b]::after {
+        content: attr(data-b);
+        font: 800 var(--pip-font, 9px)/1 var(--font-mono);
+        font-style: normal;
+        color: #fff;
+        text-shadow: 0 0 1px #000, 0 0 2px #000;
+    }
+    .panel-sets > .panel-flag { font-size: var(--flag-font, 11px); font-weight: 600; color: var(--text-muted); line-height: 1; white-space: nowrap; }
+
+    /* Game stats / history detail: the sheet's body already scrolls, so
+       no second scroll box inside it */
+    .history-detail, .tuning-body { max-height: none; overflow-y: visible; }
+    /* AI Tuning rows fit the sheet: the hidden ↺ reset no longer pushes
+       the number box past the edge */
+    .tuning-row { gap: 4px; }
+    .tuning-row label { min-width: 0; }
+    .tuning-row input[type="number"] { width: 4.5em; }
+    .tuning-default { min-width: 0; }
+    /* Statistics KPI tiles: three to a row at ~90px; at this size "$10.4K"
+       stays whole (at 1.35rem it broke as "$10." / "4K"), while date values
+       can still wrap */
+    .stats-kpi-val { font-size: 1.1rem; }
+    .stats-kpi { padding-inline: 5px; }
+    /* ---- Auction: no sideways scroll at the modal width ---- */
+    .bidder-table { table-layout: auto; font-size: 0.95rem; }
+    /* Cash and bid take only what their figures need (the bid a floor so
+       the columns don't shift with every raise); the name gets the rest,
+       so a short cash/bid leaves it room beside YOU / GETS SET. max-width 0
+       keeps a long name from widening the table: it shrinks (fit-text). */
+    .bidder-table th:nth-child(1), .bidder-name-cell { width: auto; max-width: 0; }
+    .bidder-table th:nth-child(2), .bidder-table td:nth-child(2) { width: 1%; white-space: nowrap; text-align: center; padding-inline: 4px; }
+    .bidder-table th:nth-child(3), .bidder-table td:nth-child(3) { width: 1%; min-width: 4.2em; white-space: nowrap; }
+    .bidder-bid { white-space: nowrap; }
+    .bidder-table td { padding: 6px var(--spacing-xs); }
+    /* YOU / GETS SET on the name's line: the pills (px) keep their size
+       and only the name shrinks (fit-text) to leave them the room */
+    .bidder-line { display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .bidder-line > .bidder-spinner { flex: none; margin-right: 0; }
+    .bidder-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: clip; white-space: nowrap; --fit-min: 0.45; }
+    .bidder-tags { display: flex; flex: none; gap: 2px; align-items: center; }
+    .bidder-tags > span { margin: 0; padding: 0 3px; font-size: 9px; line-height: 15px; letter-spacing: 0; }
+    .bidder-cash { font-size: 0.72em; }
+    .bidder-me .bidder-cash { font-size: 0.8em; }
+    .bidder-bid { font-size: 1.05em; }
+    .auction-band { font-size: 0.95rem; padding: 6px var(--spacing-sm); }
+    /* The set under the band as mini deed cards, side by side; hidden
+       while the deed is open (and, on a short internal, with 6+ bidders:
+       the @media (max-height: 680px) block below) */
+    .auction-set {
+        display: flex;
+        gap: 6px;
+        width: 100%;
+        margin: 6px 0 4px;
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+    }
+    .auction-body:has(.auction-deed:not([hidden])) .auction-set { display: none; }
+    .auction-set-card {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 0 4px 6px;
+        border: 1.5px dashed var(--border);
+        border-top: 7px solid var(--group);
+        border-radius: 6px;
+        background: var(--surface);
+        text-align: center;
+    }
+    .auction-set-name {
+        align-self: stretch;
+        min-height: 2.3em;
+        display: grid;
+        place-items: center;
+        margin-top: 3px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--text);
+    }
+    /* Two lines at most; a long name shrinks to fit (fit-text.js) */
+    .auction-set-name > span {
+        max-width: 100%;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        text-overflow: clip;
+        overflow-wrap: normal;
+    }
+    .auction-set-icon { font-size: 1.6rem; line-height: 1.1; }
+    .auction-set-who {
+        max-width: 100%;
+        font-size: 0.78rem;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: clip;
+        color: var(--text-muted);
+    }
+    .auction-set-extra { font-size: 0.68rem; color: var(--text-muted); line-height: 1; }
+    .auction-set-owned {
+        border-style: solid;
+        border-color: var(--owner);
+        border-top-color: var(--group);
+        background: color-mix(in srgb, var(--owner) 14%, var(--surface));
+    }
+    .auction-set-owned .auction-set-who { color: var(--owner); }
+    .auction-set-here {
+        border-style: solid;
+        border-color: var(--bid-turn-edge);
+        border-top-color: var(--group);
+        background: var(--bid-turn-bg);
+    }
+    .auction-set-here .auction-set-who { color: var(--text); }
+    /* Mortgaged: muted under the same grey diagonal hatching as mortgaged
+       tiles, Owners rows and set chips */
+    .auction-set-mortgaged { position: relative; }
+    .auction-set-mortgaged .auction-set-icon { filter: grayscale(1); }
+    .auction-set-mortgaged .auction-set-extra { color: var(--text); font-weight: 700; }
+    .auction-set-mortgaged::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 0 0 4px 4px;
+        background: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(128, 128, 128, 0.45) 4px, rgba(128, 128, 128, 0.45) 7px);
+        pointer-events: none;
+    }
+    .auction-set-icon:empty::before { content: '\2014'; }
+    /* The deed two-up so the bidders
+       stay in view: rent ladder down the left, house cost / mortgage / set
+       down the right; the owner is always the bank, so it goes */
+    .auction-deed { margin: 4px 0 2px; font-size: 0.85rem; }
+    .auction-deed .deed-table:has(.deed-rent) tbody {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-flow: row dense;
+        column-gap: 10px;
+    }
+    .auction-deed .deed-table:has(.deed-rent) tr {
+        grid-column: 2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--border);
+    }
+    .auction-deed .deed-table:has(.deed-rent) tr.deed-rent { grid-column: 1; }
+    .auction-deed .deed-table:has(.deed-rent) td { padding: 2px 2px; border-bottom: 0; }
+    .auction-deed .deed-table tr.deed-owner { display: none; }
+    /* 6+ bidders: shorter rows, so 8 fit in the sheet without scrolling */
+    .auction-body:has(.bidder-table tr:nth-child(6)) .bidder-table td { padding-block: 3px; }
+    /* Short internal (Firefox 620 tall): 8 bidders need tighter rows still,
+       and the set strip gives up its room */
+    @media (max-height: 680px) {
+        .auction-body:has(.bidder-table tr:nth-child(6)) .bidder-table td { padding-block: 0; }
+        .auction-body:has(.bidder-table tr:nth-child(6)) .auction-band { padding-block: 3px; }
+        .auction-body:has(.bidder-table tr:nth-child(6)) .auction-set { display: none; }
+    }
+    /* The held sheet (Modals.holdHeight) keeps the table at its own row
+       height; the spare room sits between it and the footer */
+    .modal.modal-hold #modal-body { display: flex; flex-direction: column; }
+    .modal-hold .auction-body > .bidder-table { margin-top: 0; }
+    /* ...with the text scaled to the room per row (--rows = bidders,
+       --sheet-h = the held body's height, both set by auction-ui.js), so
+       2-3 bidders read big and 8 still fit */
+    .modal-hold .bidder-table {
+        font-size: clamp(0.95rem, calc(var(--sheet-h, 340px) / (var(--rows, 4) + 1.5) * 0.42), min(1.3rem, 5.6vw));
+    }
+
+    /* ---- Modals as a bottom sheet: buttons land in thumb reach ---- */
+    .modal-root { align-items: flex-end; }
+    .modal {
+        width: 100%;
+        max-height: 92dvh;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        padding: var(--spacing-md) var(--spacing-md) max(var(--spacing-md), env(safe-area-inset-bottom));
+    }
+    #modal-title { font-size: 1.3rem; }
+    /* The bottom Close / Cancel button is right by the thumb; no corner X */
+    .modal-close { display: none; }
+
+    /* ---- One footer rule for every modal ----
+       Buttons share each row evenly; Close / Cancel / Back leads the row;
+       the single decisive action (.btn-main) takes the full last row. */
+    .modal-buttons { justify-content: stretch; margin-top: var(--spacing-md); }
+    .modal-buttons > .btn { flex: 1 1 auto; min-width: 0; }
+    .modal-buttons > .btn-dismiss { order: -1; }
+    .modal-buttons > .btn-main { order: 99; flex-basis: 100%; }
+    /* With both kinds present, two columns like the turn buttons:
+       Close/Cancel and look-only buttons (Owners, Game stats) left,
+       actions (Mortgage, Counter, Reject) right, the decisive action full
+       width below (Modals._pairSides orders them row by row; a button
+       with no partner on its row, .btn-wide, takes the whole row). Footers
+       with only one kind (Cancel | Owners | Propose) stay as above, and
+       the auction's own rows (.btn-grow / breaks) are left alone. */
+    .modal-buttons:not(:has(.modal-btn-break, .btn-grow)):has(.btn-info):has(.btn-act) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+    .modal-buttons > .btn-info { grid-column: 1; }
+    .modal-buttons > .btn-act { grid-column: 2; }
+    .modal-buttons > .btn-main,
+    .modal-buttons > .btn-wide { grid-column: 1 / -1; }
+    /* ...in that DOM order: the footer `order` rules (sheet.css) would
+       pull Close / Game stats out of their pairs (Game Over) */
+    #modal-buttons.modal-paired > .btn { order: 0; }
+    /* `top` buttons (deed actions) each get a row above the rest */
+    .modal-buttons > .btn-top { order: -2; flex-basis: 100%; grid-column: 1 / -1; }
+    /* Two `half` top buttons (Mortgage | Manage houses) share that row */
+    .modal-buttons > .btn-top.btn-half { flex: 1 1 calc(50% - var(--spacing-sm) / 2); grid-column: auto; }
+    /* Auction side trips (Properties | Owners | Trade): always one row of
+       equal thirds, never wrapping Trade onto a row of its own. The icon
+       sits above the label: side by side they don't fit a third of the
+       306 display */
+    .modal-buttons > .btn-side {
+        flex: 1 1 0; padding: 4px; white-space: nowrap;
+        flex-direction: column; gap: 1px; line-height: 1.1;
+    }
+    .modal-buttons > .btn-side .icon { vertical-align: 0; }
+
+    /* ---- Owners / property lists: tighter rows, about twice as many fit ---- */
+    .ownership-row, .portfolio-row {
+        min-height: 34px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+    .ownership, .portfolio { gap: 3px; }
+
+    /* ---- Trade builder: one side at a time behind summary tabs ---- */
+    .trade-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        margin-top: var(--spacing-sm);
+        padding-bottom: 4px;
+        background: var(--surface);
+    }
+    .trade-tab {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        padding: 6px 8px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--surface-alt);
+        color: var(--text);
+        font: inherit;
+        font-weight: 700;
+        text-align: left;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+    .trade-tab-title { max-width: 100%; overflow: hidden; text-overflow: clip; }
+    /* The tab names the side, so the column heading would repeat it */
+    .trade-col > h3 { display: none; }
+    /* Full-height sheets for modals whose content changes while open (trade
+       tabs, the live / filtered game log), so the buttons never jump.
+       Static modals size to their content; Settings keeps its tallest tab's
+       height (setup.css) and the auction holds the bid sheet's (holdHeight). */
+    .modal:has(.trade-builder), .modal:has(.log-modal) { height: 92dvh; }
+    .modal:has(.trade-builder) #modal-body,
+    .modal:has(.log-modal) #modal-body { flex: 1 1 auto; }
+    /* The log list runs down to the footer (its 60vh cap left a gap) */
+    .log-modal { height: 100%; }
+    .log-full-list { max-height: none; flex: 1 1 auto; min-height: 0; }
+    .trade-tab[aria-selected="true"] {
+        border-color: var(--accent);
+        box-shadow: inset 0 -3px 0 var(--accent);
+        background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+    }
+    .trade-tab-sum {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        overflow: hidden;
+        text-overflow: clip;
+        max-width: 100%;
+    }
+    .trade-columns { margin-top: 0; }
+    .trade-columns[data-show="give"] > .trade-col[data-role="get"],
+    .trade-columns[data-show="get"] > .trade-col[data-role="give"] { display: none; }
+    /* Value estimate stays in view at the bottom of the scroll area */
+    .trade-balance {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        background: var(--surface-alt);
+        box-shadow: 0 -4px 8px -4px rgba(0, 0, 0, 0.2);
+    }
+    .trade-balance:empty { display: none; }
+
+    /* ---- Toasts (shared notifications.css is never edited; restyled here):
+       the app's own colours and radius, left-aligned text up to 2 lines.
+       toast-offset.js lifts them above the pinned buttons and stacks them. */
+    .notification {
+        width: calc(100% - 16px);
+        justify-content: flex-start;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: var(--radius-md);
+        font-size: 13px;
+        line-height: 1.3;
+        text-align: left;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+        transition: transform 0.3s ease, opacity 0.3s ease, bottom 0.2s ease;
+    }
+    /* Up to --toast-lines lines, clipped at a line edge, never "…":
+       FitText (fit-text.js) shrinks a toast whose text needs more */
+    .notification > span {
+        display: block;
+        max-height: calc(var(--toast-lines, 2) * 1lh);
+        overflow: hidden;
+        text-overflow: clip;
+    }
+    .notification .notification-icon { margin-right: 0; width: 16px; height: 16px; }
+    .notification.info { background-color: var(--notify-info); }
+    .notification.warning { background-color: var(--notify-warn); color: var(--notify-warn-ink); }
+    .notification.success { background-color: var(--success); }
+    .notification.error { background-color: var(--danger); }
+    .notification.toast-overflow { opacity: 0; }
+    .notification.toast-gone { visibility: hidden; transition: none; }
+    /* Top-edge toasts (toast-offset.js sets top): slide down from above */
+    .notification.toast-top {
+        bottom: auto;
+        transform: translateX(-50%) translateY(-100%);
+        transition: transform 0.3s ease, opacity 0.3s ease, top 0.2s ease;
+    }
+    .notification.toast-top.show { transform: translateX(-50%) translateY(0); }
+    /* Over a sheet's title with no room for two lines: one (shrunk to fit) */
+    .notification.toast-1line > span { --toast-lines: 1; }
+    /* On the board (ToastOffset._boardBand): the whole text, never … */
+    .notification.toast-full > span { max-height: none; overflow: visible; }
+    /* Long toasts (ToastOffset.showLong, trades): the whole text, tap to dismiss */
+    .notification.toast-long > span { max-height: none; overflow: visible; }
+    .notification.toast-long { cursor: pointer; }
+
+    /* ---- Home screen: up to 4 seats, one full-width card each (the
+       shared look: token · name · human-CPU · ✕, then difficulty pills and
+       personality). 5-8 seats go two-up so all fit in about one screenful:
+       each card a 4-row grid, token · name / human-CPU · ✕ / personality /
+       difficulty pills (the name and the personality each get a whole
+       line: "Alexandra" and "🎲 Random" fit; a human card stops after two) (a human card stops after the first two). .seat-head
+       and .seat-difficulty dissolve into the card's grid. ---- */
+    /* One-up: the pills get the room (the personality's name still fits),
+       slimmer human / CPU pills leave the name more */
+    .seat-difficulty { grid-template-columns: minmax(0, 1fr) minmax(0, 7.5rem); }
+    .seat-personality { max-width: none; }
+    .seat-type .segmented-opt > span { padding: 0 6px; }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-add { grid-column: 1 / -1; min-height: 36px; }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-row {
+        display: grid;
+        grid-template-columns: 32px auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            "token name name name"
+            "type  type .    remove"
+            "pers  pers pers pers"
+            "diff  diff diff diff";
+        align-items: center;
+        gap: 5px 4px;
+        padding: 6px 3px 6px 5px;   /* room for 5 x 24px difficulty pills (WCAG 2.5.8) */
+        border-left-width: 4px;
+        position: relative; /* anchors the token-grid popover */
+    }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-head { display: contents; }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-difficulty:not([hidden]) { display: contents; }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-token-btn { grid-area: token; width: 32px; height: 32px; font-size: 1.1rem; }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-name { grid-area: name; min-height: 32px; padding: 0 3px; font-size: 0.85rem; }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-remove { grid-area: remove; justify-self: end; width: 22px; height: 32px; }
+
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-type { grid-area: type; }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-type .segmented-opt > span { min-height: 28px; padding: 0 3px; font-size: 0.9rem; }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-personality { grid-area: pers; max-width: none; width: 100%; min-height: 30px; padding: 0 1px; font-size: 0.78rem; }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-diff { grid-area: diff; }
+    /* A Mystery CPU's label + Choose take the personality and pills rows */
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-mystery:not([hidden]) {
+        grid-column: 1 / -1; grid-row: 3 / 5;
+        grid-template-columns: minmax(0, 1fr); padding-top: 4px; gap: 4px;
+    }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-mystery-text strong { font-size: 0.85rem; }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-mystery-pick { min-height: 28px; }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-diff { padding: 3px 2px; gap: 0; }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-diff .segmented-opt > span { min-height: 28px; }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-row .token-grid {
+        top: 42px;
+        left: 0;
+        right: 0;
+        max-width: none;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        padding: 5px;
+        gap: 3px;
+    }
+    .seat-list:has(> :nth-child(5 of .is-human, .is-cpu)) .seat-row .token-cell { width: auto; height: auto; min-width: 0; padding: 0; aspect-ratio: 1; font-size: 1.1rem; }
+}
