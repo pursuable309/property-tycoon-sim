@@ -1,0 +1,120 @@
+/* Deed range bar (scripts/ui/deed-range.js): a track with the span of past
+   final bids (5th..95th percentile) in the group colour, the middle half darker, a tick at the median, a
+   dashed hairline at the list price. Sized by its host (the Stats tab's deed rows, 12px). --group sets the colour. */
+.deed-range {
+    position: relative;
+    background: var(--surface-alt);
+    border-radius: var(--radius-lg);
+}
+.deed-range-span {
+    position: absolute;
+    top: 25%;
+    height: 50%;
+    background: color-mix(in srgb, var(--group, var(--accent)) 45%, var(--surface-alt));
+    border-radius: 3px;
+}
+/* The middle half of the sales (q1..q3): the group colour at full strength */
+.deed-range-mid {
+    position: absolute;
+    top: 25%;
+    height: 50%;
+    background: var(--group, var(--accent));
+    border-radius: 3px;
+}
+.deed-range-med {
+    position: absolute;
+    top: 0;
+    width: 3px;
+    height: 100%;
+    margin-left: -1px;
+    background: var(--text);
+    border-radius: 1px;
+}
+.deed-range-list {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    border-left: 1px dashed var(--text-muted);
+}
+/* Auction gauge (DeedRange.gaugeHTML): past lowest | line | past highest,
+   the current bid labelled over the leader's token, the median under its
+   tick; the line doubles as the sheet's colour strip */
+.deed-gauge {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    column-gap: 6px;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    margin: 2px 0 4px;
+}
+.deed-gauge-row { grid-column: 2; position: relative; height: 1.2em; }
+.deed-gauge-label { position: absolute; top: 0; white-space: nowrap; }
+.deed-gauge-top { grid-row: 1; }
+.deed-gauge-bottom { grid-row: 3; }
+.deed-gauge-end, .deed-gauge-line { grid-row: 2; }
+.deed-gauge-now { font-weight: 700; color: var(--text); }
+.deed-gauge-end { font-weight: 600; }
+/* The line is the group's colour strip: thick, in the full colour */
+.deed-gauge-line {
+    position: relative;
+    height: clamp(10px, 3.2dvh, 16px);
+    margin: 6px 0;
+    background: var(--group);
+    border-radius: 4px;
+}
+/* With a middle-half band the line itself fades to the tails' colour */
+.deed-gauge-line.has-mid { background: color-mix(in srgb, var(--group) 35%, var(--surface-alt)); }
+.deed-gauge-mid {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(11px + (100% - 22px) * var(--a) / 100);
+    right: calc(100% - 11px - (100% - 22px) * var(--b) / 100);
+    background: var(--group);
+    border-radius: 3px;
+}
+.deed-gauge-bare { display: block; }
+.deed-gauge-bare .deed-gauge-line { margin: 0 0 4px; }
+/* Marks sit on --p (0..100) inset by the token's radius, so the token
+   never covers the end numbers and the median tick shares its scale */
+.deed-gauge-med, .deed-gauge-token, .deed-gauge-dot { left: calc(11px + (100% - 22px) * var(--p) / 100); }
+.deed-gauge-med {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 3px;
+    margin-left: -1.5px;
+    background: var(--text);
+    border: 1px solid var(--surface);
+    border-radius: 2px;
+}
+/* The leader's token rides the line in a disc ringed in their colour */
+.deed-gauge-token {
+    position: absolute;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    line-height: 1;
+    background: var(--surface);
+    border: 2px solid var(--now, var(--text-muted));
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.deed-gauge-dot {
+    position: absolute;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    background: var(--now, var(--text-muted));
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+}

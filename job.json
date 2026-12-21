@@ -1,0 +1,372 @@
+{
+  "id": "20261221-001048-ui-100c",
+  "kind": "ui-check",
+  "submitted": 1797829849,
+  "head": "ed3ce730",
+  "dirty": true,
+  "args": [
+    "--states",
+    "home-continue,home-lab-levers,home-lab-runs,home-new-4,home-new-8",
+    "--sizes",
+    "cover-cams",
+    "--theme",
+    "light,dark",
+    "--style",
+    "banker,classic,contrast,felt,newsprint",
+    "--content",
+    "normal,stress"
+  ],
+  "flags": [
+    "--states",
+    "--groups",
+    "--skip",
+    "--sizes",
+    "--content",
+    "--seats",
+    "--theme",
+    "--style",
+    "--buttons",
+    "--cams",
+    "--anim",
+    "--ownership",
+    "--show-cams"
+  ],
+  "shards": 8,
+  "cases": 100,
+  "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+  "node": "v25.8.2",
+  "app": ".claude/skills/ui-check",
+  "core": ".claude/skills/ui-check/core",
+  "url": "http://localhost:8005/",
+  "start": {
+    "static": {
+      "port": 8005,
+      "dirs": [
+        "/scripts/",
+        "/styles/",
+        "/assets/"
+      ],
+      "fileRe": "^/(index\\.html|manifest\\.json|[\\w-]+\\.(png|ico))?$",
+      "api": {
+        "/api/history": [],
+        "/api/lab/jobs": [],
+        "/api/lab/proposals": {
+          "waiting": [],
+          "running": [],
+          "declined": []
+        },
+        "/api/stats/auctions": {
+          "Mediterranean Avenue": {
+            "n": 12,
+            "median": 75,
+            "q1": 60,
+            "q3": 94,
+            "min": 41,
+            "max": 120,
+            "p5": 45,
+            "p95": 110,
+            "unsold": 0
+          },
+          "Baltic Avenue": {
+            "n": 12,
+            "median": 75,
+            "q1": 60,
+            "q3": 94,
+            "min": 41,
+            "max": 120,
+            "p5": 45,
+            "p95": 110,
+            "unsold": 0
+          },
+          "Reading Railroad": {
+            "n": 12,
+            "median": 250,
+            "q1": 200,
+            "q3": 312,
+            "min": 138,
+            "max": 400,
+            "p5": 152,
+            "p95": 368,
+            "unsold": 0
+          },
+          "Oriental Avenue": {
+            "n": 12,
+            "median": 125,
+            "q1": 100,
+            "q3": 156,
+            "min": 69,
+            "max": 200,
+            "p5": 76,
+            "p95": 184,
+            "unsold": 0
+          },
+          "Vermont Avenue": {
+            "n": 12,
+            "median": 125,
+            "q1": 100,
+            "q3": 156,
+            "min": 69,
+            "max": 200,
+            "p5": 76,
+            "p95": 184,
+            "unsold": 0
+          },
+          "Connecticut Avenue": {
+            "n": 12,
+            "median": 150,
+            "q1": 120,
+            "q3": 188,
+            "min": 82,
+            "max": 240,
+            "p5": 90,
+            "p95": 221,
+            "unsold": 0
+          },
+          "St. Charles Place": {
+            "n": 12,
+            "median": 175,
+            "q1": 140,
+            "q3": 219,
+            "min": 96,
+            "max": 280,
+            "p5": 106,
+            "p95": 258,
+            "unsold": 0
+          },
+          "Electric Company": {
+            "n": 12,
+            "median": 188,
+            "q1": 150,
+            "q3": 235,
+            "min": 103,
+            "max": 301,
+            "p5": 113,
+            "p95": 277,
+            "unsold": 0
+          },
+          "States Avenue": {
+            "n": 12,
+            "median": 175,
+            "q1": 140,
+            "q3": 219,
+            "min": 96,
+            "max": 280,
+            "p5": 106,
+            "p95": 258,
+            "unsold": 0
+          },
+          "Virginia Avenue": {
+            "n": 12,
+            "median": 200,
+            "q1": 160,
+            "q3": 250,
+            "min": 110,
+            "max": 320,
+            "p5": 121,
+            "p95": 294,
+            "unsold": 0
+          },
+          "Pennsylvania Railroad": {
+            "n": 12,
+            "median": 250,
+            "q1": 200,
+            "q3": 312,
+            "min": 138,
+            "max": 400,
+            "p5": 152,
+            "p95": 368,
+            "unsold": 0
+          },
+          "St. James Place": {
+            "n": 12,
+            "median": 225,
+            "q1": 180,
+            "q3": 281,
+            "min": 124,
+            "max": 360,
+            "p5": 136,
+            "p95": 331,
+            "unsold": 0
+          },
+          "Tennessee Avenue": {
+            "n": 12,
+            "median": 225,
+            "q1": 180,
+            "q3": 281,
+            "min": 124,
+            "max": 360,
+            "p5": 136,
+            "p95": 331,
+            "unsold": 0
+          },
+          "New York Avenue": {
+            "n": 12,
+            "median": 250,
+            "q1": 200,
+            "q3": 312,
+            "min": 138,
+            "max": 400,
+            "p5": 152,
+            "p95": 368,
+            "unsold": 0
+          },
+          "Kentucky Avenue": {
+            "n": 12,
+            "median": 275,
+            "q1": 220,
+            "q3": 344,
+            "min": 151,
+            "max": 440,
+            "p5": 166,
+            "p95": 405,
+            "unsold": 0
+          },
+          "Indiana Avenue": {
+            "n": 12,
+            "median": 275,
+            "q1": 220,
+            "q3": 344,
+            "min": 151,
+            "max": 440,
+            "p5": 166,
+            "p95": 405,
+            "unsold": 0
+          },
+          "Illinois Avenue": {
+            "n": 12,
+            "median": 300,
+            "q1": 240,
+            "q3": 375,
+            "min": 165,
+            "max": 480,
+            "p5": 182,
+            "p95": 442,
+            "unsold": 0
+          },
+          "B&O Railroad": {
+            "n": 12,
+            "median": 250,
+            "q1": 200,
+            "q3": 312,
+            "min": 138,
+            "max": 400,
+            "p5": 152,
+            "p95": 368,
+            "unsold": 0
+          },
+          "Atlantic Avenue": {
+            "n": 12,
+            "median": 325,
+            "q1": 260,
+            "q3": 406,
+            "min": 179,
+            "max": 520,
+            "p5": 197,
+            "p95": 478,
+            "unsold": 0
+          },
+          "Ventnor Avenue": {
+            "n": 12,
+            "median": 325,
+            "q1": 260,
+            "q3": 406,
+            "min": 179,
+            "max": 520,
+            "p5": 197,
+            "p95": 478,
+            "unsold": 0
+          },
+          "Water Works": {
+            "n": 12,
+            "median": 188,
+            "q1": 150,
+            "q3": 235,
+            "min": 103,
+            "max": 301,
+            "p5": 113,
+            "p95": 277,
+            "unsold": 0
+          },
+          "Marvin Gardens": {
+            "n": 12,
+            "median": 350,
+            "q1": 280,
+            "q3": 438,
+            "min": 193,
+            "max": 560,
+            "p5": 212,
+            "p95": 515,
+            "unsold": 0
+          },
+          "Pacific Avenue": {
+            "n": 12,
+            "median": 375,
+            "q1": 300,
+            "q3": 469,
+            "min": 206,
+            "max": 600,
+            "p5": 227,
+            "p95": 552,
+            "unsold": 0
+          },
+          "North Carolina Avenue": {
+            "n": 12,
+            "median": 375,
+            "q1": 300,
+            "q3": 469,
+            "min": 206,
+            "max": 600,
+            "p5": 227,
+            "p95": 552,
+            "unsold": 0
+          },
+          "Pennsylvania Avenue": {
+            "n": 12,
+            "median": 400,
+            "q1": 320,
+            "q3": 500,
+            "min": 220,
+            "max": 640,
+            "p5": 242,
+            "p95": 589,
+            "unsold": 0
+          },
+          "Short Line": {
+            "n": 12,
+            "median": 250,
+            "q1": 200,
+            "q3": 312,
+            "min": 138,
+            "max": 400,
+            "p5": 152,
+            "p95": 368,
+            "unsold": 0
+          },
+          "Park Place": {
+            "n": 12,
+            "median": 438,
+            "q1": 350,
+            "q3": 548,
+            "min": 241,
+            "max": 701,
+            "p5": 265,
+            "p95": 645,
+            "unsold": 0
+          },
+          "Boardwalk": {
+            "n": 12,
+            "median": 500,
+            "q1": 400,
+            "q3": 625,
+            "min": 275,
+            "max": 800,
+            "p5": 302,
+            "p95": 736,
+            "unsold": 0
+          }
+        }
+      }
+    }
+  },
+  "install": null
+}

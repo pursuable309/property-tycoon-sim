@@ -1,0 +1,446 @@
+/* Auction sheet (auction-ui.js AuctionUI.render), every display: the
+   standing bid as the hero, the gauge, the set's owners as mini deeds,
+   the stakes in words, a paddle per bidder. The sheet never scrolls: it
+   has a fixed height (the responsive files), the body is a size container
+   and the paddles take the room that is left, their text scaled to it;
+   container queries drop the minor lines on a short sheet. */
+
+/* Full display: a tall card (internal and cover set their own height) */
+@media (min-width: 481px) and (min-height: 500px) {
+    .modal:has(.auction-body) { height: min(86vh, 720px); }
+}
+.modal:has(.auction-body) .modal-head { flex: none; }
+#modal-body:has(> .auction-body) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+}
+.auction-body {
+    container: auction / size;
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow: hidden;
+}
+.auction-trade-note, .auction-strip, .auction-hero, .auction-gauge, .auction-set, .auction-stakes, .auction-deed { flex: none; }
+
+/* The group's colour under the title row */
+.auction-strip { height: 6px; border-radius: 3px; background: var(--group); }
+
+/* The standing bid is the hero */
+.auction-hero { text-align: center; line-height: 1.2; }
+.auction-price {
+    font-family: var(--font-display, inherit);
+    font-weight: 800;
+    line-height: 1;
+    font-size: clamp(1.8rem, min(14cqw, 11cqh), 3.4rem);
+    color: var(--money);
+    font-variant-numeric: tabular-nums;
+}
+.auction-price-none { font-size: clamp(1.3rem, 6cqh, 1.9rem); color: var(--text-muted); }
+.auction-bump { animation: auction-bump 0.35s ease-out; }
+@keyframes auction-bump { from { transform: scale(1.18); } }
+.auction-lead { font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.auction-last { font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.auction-status { margin-top: 4px; }
+.auction-turn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+    background: var(--bid-turn-bg);
+    box-shadow: inset 0 0 0 1px var(--bid-turn-edge);
+    color: var(--text);
+}
+.auction-turn-cpu { background: var(--surface-alt); box-shadow: none; color: var(--text-muted); }
+.auction-turn .cpu-thinking-spinner { flex: none; }
+
+/* The gauge: the hero already says the bid, so no "now $X" label over it */
+.auction-gauge { margin: 0; }
+.auction-gauge .deed-gauge-top { display: none; }
+.auction-gauge .deed-gauge-line { margin: 4px 0; }
+
+/* Who owns the set: one row of mini deeds (a tap opens Owners) */
+.auction-set {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: center;
+    cursor: pointer;
+}
+.auction-body:has(.auction-deed:not([hidden])) .auction-set { display: none; }
+.auction-set-card {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 3px 3px;
+    border: 1px solid var(--border);
+    border-top: 5px solid var(--group);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    line-height: 1.15;
+}
+.auction-set-name, .auction-set-who {
+    max-width: 100%;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+    --fit-min: 0.45;
+}
+.auction-set-who { color: var(--text-muted); }
+.auction-set-extra { font-size: 0.62rem; color: var(--text-muted); line-height: 1.1; }
+.auction-set-owned {
+    border-color: color-mix(in srgb, var(--owner) 45%, var(--border));
+    border-top-color: var(--group);
+    background: color-mix(in srgb, var(--owner) 12%, var(--surface));
+}
+.auction-set-owned .auction-set-who { color: var(--owner); }
+.auction-set-mine { box-shadow: inset 0 0 0 1px var(--owner); }
+.auction-set-here { border-style: dashed; border-top-style: solid; background: var(--bid-turn-bg); }
+.auction-set-here .auction-set-who { color: var(--text); }
+/* Mortgaged: the same grey hatching as mortgaged tiles and set chips */
+.auction-set-mortgaged::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: repeating-linear-gradient(45deg, transparent 0 4px, rgba(128, 128, 128, 0.35) 4px 6px);
+    pointer-events: none;
+}
+.auction-set-mortgaged .auction-set-extra { color: var(--text); font-weight: 700; }
+
+/* The stakes in words */
+.auction-stakes { display: flex; flex-direction: column; gap: 3px; }
+.auction-stake {
+    margin: 0;
+    padding: 4px 10px;
+    border-radius: var(--radius-md);
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+}
+.auction-stake-good { background: var(--chip-win-bg); color: var(--chip-win-ink); }
+.auction-stake-bad { background: var(--chip-fail-bg); color: var(--chip-fail-ink); }
+.auction-stake-warn { background: var(--chip-live-bg); color: var(--chip-live-ink); }
+.auction-stake-note { padding: 0 10px; font-weight: 500; font-size: 0.76rem; color: var(--text-muted); }
+.auction-stake .auction-who { font-weight: 700; }
+
+/* Bidder paddles: up to 4 one row at a set height (the spare room goes
+   above the hero, so the price sits down by the paddles and the thumb);
+   5-8 two rows that take all the room left */
+.auction-room { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding-top: 6px; }
+.auction-body:has(.auction-paddles:not(.auction-paddles-two)) > .auction-hero { margin-top: auto; }
+.auction-room:has(.auction-paddles:not(.auction-paddles-two)) { flex: 0 1 140px; }
+.auction-paddles {
+    flex: 0 1 auto;
+    min-height: 0;
+    width: 100%;
+    height: min(100%, calc(var(--rows) * 128px));
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+    gap: 6px;
+}
+.auction-paddles-few { grid-template-columns: repeat(var(--cols), minmax(0, 120px)); justify-content: center; }
+.auction-paddles-two { gap: 5px 4px; }
+.paddle {
+    container: paddle / size;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    padding: 2px 1px;
+    text-align: center;
+    border: 2px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.auction-paddles-two .paddle { border-radius: var(--radius-md); }
+.paddle-in {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.paddle-in > * { max-width: 100%; line-height: 1.1; }
+/* Two tags on a narrow paddle shrink (fit-text) instead of spilling past its edges */
+.paddle-tags { display: flex; gap: 2px; justify-content: center; min-height: 0; min-width: 0; }
+.paddle-tag {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+    --fit-min: 0.5;
+    font-size: clamp(7px, 11cqh, 10px);
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    line-height: 1.35;
+    padding: 0 5px;
+    border-radius: 999px;
+}
+.paddle-you { background: var(--bid-turn-edge); color: #2b2113; }
+.paddle-set { background: var(--chip-fail-bg); color: var(--chip-fail-ink); box-shadow: inset 0 0 0 1px var(--chip-fail-ink); }
+.paddle-human { padding: 0 1px; }
+.paddle-token { font-size: clamp(12px, 24cqh, 34px); }
+.paddle-name {
+    font-weight: 700;
+    font-size: clamp(9px, min(13cqh, 15cqw), 14px);
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+    --fit-min: 0.45;
+}
+.paddle-bid {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: clamp(10px, min(17cqh, 19cqw), 22px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+    --fit-min: 0.5;
+}
+.paddle-cash { font-family: var(--font-mono); font-size: clamp(8px, 10cqh, 12px); color: var(--text-muted); }
+.auction-paddles:not(.auction-paddles-two) .paddle-name { font-size: clamp(9px, min(13cqh, 17cqw), 14px); }
+.auction-paddles:not(.auction-paddles-two) .paddle-bid { font-size: clamp(10px, min(17cqh, 23cqw), 22px); }
+.paddle-turn {
+    transform: translateY(-4px);
+    border-color: var(--bid-turn-edge);
+    background: var(--bid-turn-bg);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+.paddle-turn .paddle-name { color: var(--text); }
+.paddle-turn .paddle-cash { color: var(--text); opacity: 0.8; }
+.paddle-deciding { border-style: dashed; }
+.paddle-lead { border-color: var(--success); }
+.paddle-lead .paddle-bid { color: var(--money); }
+.paddle-flash { animation: paddle-flash 0.5s ease-out; }
+@keyframes paddle-flash { from { transform: translateY(-12px) scale(1.06); } }
+/* Bidders who passed: one greyed line under the paddles (AuctionUI._outHTML),
+   as bankrupt players fold out of the player cards */
+.auction-out {
+    flex: none;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    color: var(--text-muted);
+}
+.auction-out-player {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    white-space: nowrap;
+    padding-left: 5px;
+    border-left: 3px solid var(--ink, var(--border));
+    filter: grayscale(1);
+}
+.auction-out-name { text-decoration: line-through; }
+.auction-out-bid { font-family: var(--font-mono); }
+.auction-out.auction-out-tokens { gap: 6px; }
+.auction-out-tokens .auction-out-name { display: none; }
+.auction-out-new { animation: auction-out-in 0.3s ease-out; }
+@keyframes auction-out-in { from { opacity: 0; transform: translateY(-14px) scale(1.2); } }
+@container paddle (max-height: 52px) { .paddle-cash { display: none; } }
+/* A short, wide paddle (cover): token left, name over bid right */
+@container paddle (max-height: 60px) and (min-width: 64px) {
+    .paddle-in { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 4px; align-content: center; justify-items: start; padding-inline: 3px; }
+    .paddle-tags { position: absolute; top: 1px; right: 2px; }
+    .paddle-tag { font-size: 8px; padding: 0 3px; }
+    .paddle-in:has(.paddle-tag) .paddle-name { margin-right: 20px; }
+    .paddle-token { grid-row: 1 / 3; font-size: clamp(12px, 50cqh, 22px); }
+    .paddle-name, .paddle-bid { font-size: clamp(9px, 34cqh, 14px); min-width: 0; max-width: 100%; }
+}
+/* ... and narrow too (8 bidders on the cover): a smaller token leaves the name and bid more room */
+@container paddle (max-height: 60px) and (min-width: 64px) and (max-width: 96px) {
+    .paddle-in { column-gap: 2px; padding-inline: 2px; }
+    .paddle-token { font-size: clamp(11px, 30cqh, 15px); }
+    .paddle-name { --fit-min: 0.38; }
+}
+[data-anim="off"] .paddle { transition: none; }
+
+/* The deed behind the ⓘ takes the set row's and the paddles' place (the
+   hero still says who leads; ⓘ again brings them back) */
+.auction-deed { margin: 0; }
+.auction-body:has(.auction-deed:not([hidden])) .auction-room { display: none; }
+.auction-body:has(.auction-deed:not([hidden])) > .auction-hero { margin-top: 0; }
+
+/* A shorter sheet drops the minor lines first */
+@container auction (max-height: 380px) {
+    .auction-last, .auction-stake-note { display: none; }
+}
+@container auction (max-height: 330px) {
+    .auction-status { display: none; }
+}
+/* Short (the cover): the price beside who leads, one line each */
+@container auction (max-height: 300px) {
+    /* the gauge is the colour strip, right under the title */
+    .auction-strip { display: none; }
+    .auction-gauge { order: -1; }
+    .auction-hero { display: flex; align-items: baseline; justify-content: center; gap: 10px; }
+    .auction-price { font-size: clamp(1.5rem, 13cqh, 2.4rem); }
+    .auction-price-none { font-size: 1.25rem; }
+    .auction-lead { margin: 0; }
+    .auction-stake { padding-block: 2px; font-size: 0.78rem; }
+    .auction-room { padding-top: 4px; }
+    .auction-room:has(.auction-paddles:not(.auction-paddles-two)) { flex: 1 1 0; }
+    .auction-set-extra { display: none; }
+}
+/* The set row gives way first to two rows of paddles, then to one */
+@container auction (max-height: 240px) {
+    .auction-body:has(.auction-paddles-two) .auction-set { display: none; }
+}
+@container auction (max-height: 170px) {
+    .auction-set { display: none; }
+}
+/* A wide sheet (full display, wide cover): every paddle on one row */
+@container auction (min-width: 560px) {
+    .auction-paddles, .auction-paddles-two {
+        grid-template-columns: repeat(var(--n), minmax(0, 120px));
+        grid-template-rows: minmax(0, 1fr);
+        height: min(100%, 128px);
+        justify-content: center;
+    }
+    .auction-body:has(.auction-paddles) > .auction-hero { margin-top: auto; }
+    .auction-body .auction-room { flex: 0 1 140px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auction-bump, .paddle-flash, .auction-out-new { animation: none; }
+    .paddle { transition: none; }
+}
+
+/* A tall sheet with up to 4 bidders (internal): the room is shared out
+   instead of sitting above the price: the paddles take it, with bigger
+   text, and the price reads larger */
+@container auction (min-height: 360px) {
+    .auction-room:has(.auction-paddles:not(.auction-paddles-two)) { flex: 1 1 0; }
+    .auction-paddles:not(.auction-paddles-two) { height: min(100%, 200px); }
+    .auction-paddles:not(.auction-paddles-two) .paddle-token { font-size: clamp(12px, 22cqh, 44px); }
+    .auction-paddles:not(.auction-paddles-two) .paddle-name { font-size: clamp(9px, min(11cqh, 17cqw), 16px); }
+    .auction-paddles:not(.auction-paddles-two) .paddle-bid { font-size: clamp(10px, min(14cqh, 23cqw), 26px); }
+    .auction-paddles:not(.auction-paddles-two) .paddle-cash { font-size: clamp(8px, 8cqh, 14px); }
+    .auction-paddles:not(.auction-paddles-two) .paddle-tag { font-size: 11px; }
+    .auction-body:has(.auction-paddles:not(.auction-paddles-two)) .auction-price { font-size: clamp(2.4rem, 15cqw, 3.6rem); }
+    .auction-body:has(.auction-paddles:not(.auction-paddles-two)) .auction-price-none { font-size: 1.9rem; }
+    .auction-body:has(.auction-paddles:not(.auction-paddles-two)) > .auction-hero { margin-top: 0; }
+    .auction-body:has(.auction-paddles:not(.auction-paddles-two)) .auction-lead { font-size: 1.05rem; }
+    .auction-body:has(.auction-paddles:not(.auction-paddles-two)) .auction-set-name,
+    .auction-body:has(.auction-paddles:not(.auction-paddles-two)) .auction-set-who { font-size: 0.8rem; }
+}
+
+/* A tall, narrow sheet (internal): the paddles as the game screen's player
+   cards, two to a row (--pairs rows, an odd last one centred), taking the
+   room under the stakes instead of a thin row of tall columns: token left,
+   name over bid over cash (7-8 bidders: the cash beside the bid), the YOU /
+   SET tags a notch on the top edge so the name keeps the width. Sizes go by
+   the row count (data-pairs), not cq units or the card's height: fit-text
+   shrinking a line above moves the cards by a few pixels, and a size that
+   followed that would outgrow its own fit. */
+@container auction (min-height: 360px) and (max-width: 559px) {
+    .auction-body .auction-room { flex: 1 1 0; }
+    .auction-body:has(.auction-paddles) > .auction-hero { margin-top: 0; }
+    .auction-room .auction-paddles {
+        height: min(100%, calc(var(--pairs) * 120px));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: repeat(var(--pairs), minmax(0, 1fr));
+        gap: 6px;
+        justify-content: stretch;
+    }
+    .auction-room .auction-paddles[data-pairs="1"] { height: min(100%, 220px); }
+    .auction-room .auction-paddles > .paddle { grid-column: span 2; border-radius: var(--radius-lg); }
+    .auction-room .auction-paddles > .paddle:last-child:nth-child(odd) { grid-column: 2 / span 2; }
+
+    .auction-room .auction-paddles .paddle-in {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-rows: auto auto auto;
+        column-gap: 8px;
+        align-content: center;
+        align-items: baseline;
+        justify-items: stretch;   /* boxes the size of their cell, not their text, so a fit never moves the columns */
+        padding-inline: 8px 6px;
+        text-align: left;
+    }
+    .auction-room .auction-paddles .paddle-in:has(.paddle-tag) { padding-top: 8px; }
+    .auction-room .auction-paddles .paddle-tags { position: absolute; top: 0; right: 10px; }
+    .auction-room .auction-paddles .paddle-tag { font-size: 9px; line-height: 1.25; padding: 0 5px; border-radius: 0 0 6px 6px; }
+    .auction-room .auction-paddles .paddle-token { grid-area: 1 / 1 / 4 / 2; align-self: center; font-size: 36px; }
+    .auction-room .auction-paddles .paddle-name { grid-area: 1 / 2 / 2 / 4; min-width: 0; margin-right: 0; font-size: 15px; }
+    .auction-room .auction-paddles .paddle-bid { grid-area: 2 / 2 / 3 / 4; min-width: 0; font-size: 19px; }
+    .auction-room .auction-paddles .paddle-cash { grid-area: 3 / 2 / 4 / 4; display: block; font-size: 12px; }
+    .auction-room .auction-paddles .paddle-trophy { font-size: 0.8em; }   /* the emoji stands taller than the digits */
+
+    /* Two bidders: one row of big cards that take the room, stacked
+       (token over name, bid, cash) when they are tall enough, else lying
+       down like the rest */
+    .auction-room .auction-paddles[data-pairs="1"] .paddle-token { font-size: 44px; }
+    .auction-room .auction-paddles[data-pairs="1"] .paddle-name { font-size: 17px; }
+    .auction-room .auction-paddles[data-pairs="1"] .paddle-bid { font-size: 24px; }
+    .auction-room .auction-paddles[data-pairs="1"] .paddle-cash { font-size: 14px; }
+    @container paddle (min-height: 150px) {
+        .auction-room .auction-paddles[data-pairs="1"] .paddle-in {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 6px 6px 0;
+            text-align: center;
+        }
+        .auction-room .auction-paddles[data-pairs="1"] .paddle-token { font-size: 56px; }
+        .auction-room .auction-paddles[data-pairs="1"] .paddle-name { font-size: 19px; }
+        .auction-room .auction-paddles[data-pairs="1"] .paddle-bid { font-size: 30px; }
+        .auction-room .auction-paddles[data-pairs="1"] .paddle-cash { font-size: 15px; }
+    }
+
+    /* Five or six: three smaller lines */
+    .auction-room .auction-paddles[data-pairs="3"] .paddle-in:has(.paddle-tag) { padding-top: 5px; }
+    .auction-room .auction-paddles[data-pairs="3"] .paddle-token { font-size: 26px; }
+    .auction-room .auction-paddles[data-pairs="3"] .paddle-name { font-size: 12px; }
+    .auction-room .auction-paddles[data-pairs="3"] .paddle-bid { font-size: 15px; }
+    .auction-room .auction-paddles[data-pairs="3"] .paddle-cash { font-size: 10px; }
+
+    /* Seven or eight: two lines, the cash beside the bid (the leader's 🏆
+       left out: its green edge and bid already say it) */
+    .auction-room .auction-paddles[data-pairs="4"] .paddle-in { grid-template-rows: auto auto; column-gap: 6px; }
+    .auction-room .auction-paddles[data-pairs="4"] .paddle-in:has(.paddle-tag) { padding-top: 6px; }
+    .auction-room .auction-paddles[data-pairs="4"] .paddle-token { grid-area: 1 / 1 / 3 / 2; font-size: 24px; }
+    .auction-room .auction-paddles[data-pairs="4"] .paddle-name { font-size: 13px; }
+    .auction-room .auction-paddles[data-pairs="4"] .paddle-bid { grid-area: 2 / 2; font-size: 15px; }
+    .auction-room .auction-paddles[data-pairs="4"] .paddle-cash { grid-area: 2 / 3; justify-self: end; font-size: 11px; }
+    .auction-room .auction-paddles[data-pairs="4"] .paddle-trophy { display: none; }
+}
+}
